@@ -7,7 +7,7 @@ import { maxBytes } from '../public/documents.js'
 const staticFiles = new Map([
   ['/', ['../public/index.html', 'text/html; charset=utf-8']],
   ['/style.css', ['../public/style.css', 'text/css; charset=utf-8']],
-  ['/osk-logo.png', ['../public/osk-logo.png', 'image/png']],
+  ['/osk-logo.svg', ['../public/osk-logo.svg', 'image/svg+xml']],
   ...['app', 'documents', 'storage', 'icons', 'pdf-preview'].map(name =>
     [`/${name}.js`, [`../public/${name}.js`, 'text/javascript; charset=utf-8']]),
   ['/demo/invoice.pdf', ['../output/pdf/invoice.pdf', 'application/pdf']],
