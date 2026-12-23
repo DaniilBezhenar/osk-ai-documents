@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <title>OSK AI Documents</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell top-inner">
+      <a class="brand" href="/" aria-label="OSK Studio, главная"><span class="brand-mark" data-icon="files"></span><span>OSK<span class="brand-studio"> STUDIO</span></span></a>
+      <span class="nav-divider"></span><span class="nav-product">AI Documents</span>
+      <button id="open-settings" class="button top-settings"><span data-icon="settings"></span>Настройки AI</button>
+    </div>
+  </header>
+  <section class="hero">
+    <div class="shell hero-inner">
+      <div>
+        <div class="hero-label"><span></span> OSK AI DOCUMENTS</div>
+        <h1>Проверка документов</h1>
+        <p>Проверьте счета и накладные по оригиналу, подтвердите данные и выгрузите их в CSV.</p>
+      </div>
+      <div class="hero-stats" aria-label="Сводка" aria-live="polite">
+        <div><strong id="total-count">0</strong><span>В очереди</span></div>
+        <div><strong id="review-count">0</strong><span>Требуют проверки</span></div>
+        <div><strong id="confirmed-count">0</strong><span>Подтверждено</span></div>
+      </div>
+    </div>
+  </section>
+  <main class="shell main">
+    <div class="toolbar">
+      <div><h2>Рабочее пространство</h2><p id="connection-state">Загрузка настроек OpenRouter…</p></div>
+      <button id="export" class="button secondary" disabled><span data-icon="download"></span>Экспорт CSV</button>
+    </div>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <div class="workspace">
+      <aside class="card queue">
+        <div class="queue-heading"><h3>Документы</h3><span id="queue-count" class="count">0</span></div>
+        <div id="drop-zone">
+          <button id="upload" class="upload-area"><span class="upload-icon" data-icon="upload"></span><strong>Загрузить файлы</strong><small>или перетащите сюда</small><span class="file-limits">PDF, PNG, JPEG, WEBP · до 10 МБ</span></button>
+          <input type="file" id="file-input" accept=".pdf,.png,.jpg,.jpeg,.webp" multiple hidden>
+        </div>
+        <div id="queue-list" class="queue-list" aria-label="Очередь документов"></div>
+        <div class="samples">
+          <h4>Демодокументы</h4>
+          <button class="sample" data-sample="invoice"><span data-icon="file"></span><span><strong>Счёт</strong><small>PDF · корректный итог</small></span><i data-icon="arrow"></i></button>
+          <button class="sample" data-sample="delivery"><span data-icon="file"></span><span><strong>Накладная</strong><small>PNG · скан, расхождения</small></span><i data-icon="arrow"></i></button>
+          <button class="sample" data-sample="incomplete"><span data-icon="file"></span><span><strong>Счёт без даты</strong><small>PDF · пропущенное поле</small></span><i data-icon="arrow"></i></button>
+        </div>
+      </aside>
+      <section id="workspace-main" class="card workspace-main" aria-label="Проверка документа">
+        <div id="empty-view" class="empty-view">
+          <div class="empty-icon" data-icon="files"></div>
+          <h3>Выберите документ для проверки</h3>
+          <p>Загрузите файл или откройте демодокумент. Здесь появятся оригинал и поля для сверки.</p>
+          <button id="start-demo" class="button primary"><span data-icon="file"></span>Открыть демосчёт</button>
+        </div>
+        <div id="document-view" hidden>
+          <div class="document-header">
+            <div class="document-title"><span class="doc-icon" data-icon="file"></span><div><h3 id="filename"></h3><span id="file-meta"></span></div></div>
+            <div class="document-actions"><span id="document-status" class="badge"></span><button class="button icon-button" id="remove" aria-label="Удалить документ" title="Удалить документ"><span data-icon="trash"></span></button></div>
+          </div>
+          <div class="editor-layout">
+            <section class="preview-panel">
+              <div class="section-title"><h4>Оригинал</h4><a id="open-original" target="_blank" rel="noopener" aria-label="Открыть оригинал в новой вкладке"><span data-icon="external"></span></a></div>
+              <div id="preview"></div>
+            </section>
+            <section class="form-panel">
+              <div class="section-title"><h4>Данные документа</h4><button id="recognize" class="button ai-button"><span data-icon="spark"></span><span>Распознать</span></button></div>
+              <div id="document-note" role="status" hidden></div>
+              <div id="document-form"></div>
+              <div id="issues" aria-live="polite"></div>
+              <div id="approval"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </div>
+    <footer><span data-icon="shield"></span> Исходники и черновики сохраняются в этом браузере. Отправка в OpenRouter требует подтверждения.</footer>
+  </main>
+
+  <dialog id="settings">
+    <div class="dialog-body">
+      <div class="dialog-title"><h2>Настройки AI</h2><button class="button icon-button" data-close="settings" aria-label="Закрыть"><span data-icon="close"></span></button></div>
+      <p>API-ключ хранится на сервере в переменной <code>OPENROUTER_API_KEY</code>. После изменения ключа перезапустите сервер.</p>
+      <label class="field"><span>Бесплатная модель OpenRouter</span><select id="models"></select></label>
+      <div id="connection-result" class="notice" role="status" hidden></div>
+      <div class="dialog-actions"><button class="button secondary" id="check-connection">Проверить подключение</button><button class="button primary" data-close="settings">Готово</button></div>
+    </div>
+  </dialog>
+  <dialog id="consent">
+    <div class="dialog-body">
+      <div class="dialog-title"><h2>Отправить файл в OpenRouter?</h2><button class="button icon-button" data-close="consent" aria-label="Закрыть"><span data-icon="close"></span></button></div>
+      <p id="consent-file"></p>
+      <p>OpenRouter и его провайдеры бесплатных моделей получат содержимое файла. Если прямое распознавание изображения не сработает, macOS может прочитать текст локально и отправить полученный текст в OpenRouter. Отправляйте только документы, которые вам разрешено передавать.</p>
+      <p id="overwrite-note" hidden>Если распознавание пройдёт успешно, оно заменит текущие поля этого черновика.</p>
+      <div class="dialog-actions"><button class="button secondary" data-close="consent" autofocus>Отмена</button><button class="button primary" id="send-document">Отправить</button></div>
+    </div>
+  </dialog>
+  <dialog id="remove-dialog">
+    <div class="dialog-body">
+      <div class="dialog-title"><h2>Удалить документ?</h2></div>
+      <p id="remove-file"></p>
+      <div class="dialog-actions"><button class="button secondary" data-close="remove-dialog" autofocus>Отмена</button><button class="button danger" id="confirm-remove">Удалить</button></div>
+    </div>
+  </dialog>
+</body>
+</html>
