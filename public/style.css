@@ -32,7 +32,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .topbar { background: #111; color: #fafafa; }
 .top-inner { min-height: 68px; display: flex; align-items: center; gap: 20px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; font-size: 15px; font-weight: 850; letter-spacing: .035em; white-space: nowrap; }
-.brand-mark { background: #fff; color: #111; width: 33px; height: 33px; border-radius: 9px; }
+.brand-mark { display: block; flex: none; width: 33px; height: 33px; object-fit: contain; }
 .brand-studio { color: #bbb; font-size: 12px; }
 .nav-divider { border-left: 1px solid #454545; height: 22px; }
 .nav-product { color: #d3d3d3; font-size: 13px; white-space: nowrap; }
