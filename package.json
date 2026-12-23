@@ -3,10 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node --env-file-if-exists=.env src/server.js",
     "test": "node --test",
-    "benchmark": "node --env-file-if-exists=.env scripts/benchmark.js"
+    "benchmark": "node --env-file-if-exists=.env scripts/benchmark.js",
+    "build:pages": "node scripts/build-pages.mjs",
+    "test:pages": "node scripts/pages-smoke.cjs"
   }
 }
